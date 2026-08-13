@@ -1,4 +1,10 @@
-import { A, Route, useLocation, useNavigate } from "@solidjs/router";
+import {
+  A,
+  Route,
+  type RouteSectionProps,
+  useLocation,
+  useNavigate,
+} from "@solidjs/router";
 import { getLocalizedUrl, localeMap } from "intlayer";
 import { IntlayerProvider, useIntlayer, useLocale } from "solid-intlayer";
 import { MarkdownProvider } from "solid-intlayer/markdown";
@@ -114,7 +120,7 @@ export const App = () => (
     {localeMap(({ locale, urlPrefix }) => (
       <Route
         path={urlPrefix}
-        component={(props) => (
+        component={(props: RouteSectionProps) => (
           <IntlayerProvider locale={locale}>
             <MarkdownProvider>
               <Layout>{props.children}</Layout>
