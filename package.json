@@ -4,24 +4,38 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc -b && vite build",
+    "build": "vite build && tsc --noEmit && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.ts",
     "dev": "vite",
-    "start:editor": "bun intlayer-editor start -e development --with 'vite dev'",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "start": "intlayer live 3001:4173 --with 'vite preview --port 4173 --strictPort'",
+    "start:editor": "intlayer-editor start -e development --with 'vite dev'",
+    "db:push": "bun db/push.ts",
+    "db:seed": "bun db/seed.ts"
   },
   "dependencies": {
-    "@solidjs/router": "^1.0.0",
-    "intlayer": "latest",
-    "solid-intlayer": "latest",
-    "solid-js": "1.9.14"
+    "@intlayer/analytics": "canary",
+    "@intlayer/core": "canary",
+    "@intlayer/db": "canary",
+    "@intlayer/i18next": "canary",
+    "@solidjs/router": "2.0.1",
+    "@solidjs/web": "2.0.5",
+    "i18next": "27.2.16",
+    "intlayer": "canary",
+    "shiki": "4.8.2",
+    "solid-intlayer": "canary",
+    "solid-js": "2.0.5",
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^26.1.0",
-    "solid-refresh": "0.7.8",
-    "typescript": "7.0.2",
-    "vite": "8.2.1",
-    "intlayer-editor": "latest",
-    "vite-intlayer": "latest",
-    "vite-plugin-solid": "2.11.14"
+    "@intlayer/ai": "canary",
+    "@solidjs/vite-plugin": "3.0.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/convert-source-map": "^2.0.3",
+    "@types/node": "^26",
+    "intlayer-editor": "canary",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.1.2",
+    "vite": "8.4.5",
+    "vite-intlayer": "canary"
   }
 }

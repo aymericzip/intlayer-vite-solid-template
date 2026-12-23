@@ -1,136 +1,63 @@
-import {
-  A,
-  Route,
-  type RouteSectionProps,
-  useLocation,
-  useNavigate,
-} from "@solidjs/router";
-import { getLocalizedUrl, localeMap } from "intlayer";
-import { IntlayerProvider, useIntlayer, useLocale } from "solid-intlayer";
-import { MarkdownProvider } from "solid-intlayer/markdown";
-import { createSignal, For, type ParentComponent } from "solid-js";
-import "./App.css";
+import { useIntlayer } from 'solid-intlayer';
+import { MarkdownProvider } from 'solid-intlayer/markdown';
+import { type Component, Loading } from 'solid-js';
+import { Header } from './components/layout/Header';
+import { Hero } from './components/layout/Hero';
+import { TableOfContents } from './components/layout/TableOfContents';
+import { Callout } from './components/markdown/Callout';
+import { renderMarkdown } from './components/markdown/renderMarkdown';
+import { FeatureCard } from './components/ui/FeatureCard';
+import { featureCards } from './features/featureCards';
 
-import viteLogo from "/vite.svg";
-import solidLogo from "./assets/solid.svg";
+const cardIds = featureCards.map((featureCard) => featureCard.id);
 
-const LocaleSwitcher = () => {
-  const location = useLocation();
-  const navigate = useNavigate();
-  const { locale, setLocale, availableLocales } = useLocale({
-    onLocaleChange: (locale) => {
-      const pathWithLocale = getLocalizedUrl(location.pathname, locale);
-
-      navigate(pathWithLocale);
-    },
-  });
-
-  return (
-    <select
-      value={locale()}
-      onChange={(e) => setLocale(e.currentTarget.value)}
-      class="locale-switcher"
-    >
-      <For each={availableLocales}>
-        {(loc) => (
-          <option value={loc} selected={loc === locale()}>
-            {loc}
-          </option>
-        )}
-      </For>
-    </select>
-  );
-};
-
-const Layout: ParentComponent = (props) => {
-  const { locale } = useLocale();
-
-  return (
-    <>
-      <nav>
-        <A href={getLocalizedUrl("/", locale())} end activeClass="active">
-          Home
-        </A>
-        <A href={getLocalizedUrl("/tests", locale())} activeClass="active">
-          Tests
-        </A>
-        <LocaleSwitcher />
-      </nav>
-      {props.children}
-    </>
-  );
-};
-
-const Home = () => {
-  const [count, setCount] = createSignal(0);
-  const content = useIntlayer("app");
-
-  return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank" rel="noopener">
-          <img src={viteLogo} class="logo" alt={content.viteLogoLabel.value} />
-        </a>
-        <a href="https://solidjs.com" target="_blank" rel="noopener">
-          <img
-            src={solidLogo}
-            class="logo solid"
-            alt={content.solidLogoLabel.value}
-          />
-        </a>
-      </div>
-      <h1>{content.viteAndSolid}</h1>
-      <div class="card">
-        <button type="button" onClick={() => setCount((c) => c + 1)}>
-          {content.countIs({ count: count() })}
-        </button>
-        <p>{content.editSrcAppTsx}</p>
-      </div>
-      <p class="read-the-docs">{content.readTheDocs}</p>
-    </>
-  );
-};
-
-const Tests = () => {
-  const content = useIntlayer("test");
-
-  return (
-    <div class="tests">
-      <h2>{content.title}</h2>
-      <div class="test-item">
-        <h3>HTML Test</h3>
-        <p>{content.htmlTest}</p>
-      </div>
-      <div class="test-item">
-        <h3>Markdown Test</h3>
-        <div class="markdown-body">{content.markdownTest}</div>
-      </div>
-      <div class="test-item">
-        <h3>Enumeration Test</h3>
-        <p>0: {content.enumerationTest({ count: 0 })(0)}</p>
-        <p>1: {content.enumerationTest({ count: 1 })(1)}</p>
-        <p>10: {content.enumerationTest({ count: 10 })(10)}</p>
-      </div>
-    </div>
-  );
-};
-
-export const App = () => (
-  <IntlayerProvider>
-    {localeMap(({ locale, urlPrefix }) => (
-      <Route
-        path={urlPrefix}
-        component={(props: RouteSectionProps) => (
-          <IntlayerProvider locale={locale}>
-            <MarkdownProvider>
-              <Layout>{props.children}</Layout>
-            </MarkdownProvider>
-          </IntlayerProvider>
-        )}
-      >
-        <Route path="/" component={Home} />
-        <Route path="/tests" component={Tests} />
-      </Route>
-    ))}
-  </IntlayerProvider>
+/** Holds the place of a demo while its dictionaries load. */
+const CardFallback: Component = () => (
+  <div class="h-48 rounded-xl border border-border bg-card" />
 );
+
+/**
+ * The page is one ruled sheet, as on intlayer.org: the content sits between
+ * two vertical hairlines and every section is closed by a horizontal one.
+ */
+export const App: Component = () => {
+  const content = useIntlayer('showcase');
+
+  return (
+    <MarkdownProvider renderMarkdown={renderMarkdown} components={{ Callout }}>
+      <div class="min-h-screen">
+        <Header />
+
+        <div class="mx-auto max-w-7xl border-border min-[80rem]:border-x">
+          <Hero featureCount={featureCards.length} />
+
+          <div class="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+            <aside class="hidden border-e border-border lg:block">
+              <div class="sticky top-14 p-4">
+                <TableOfContents cardIds={cardIds} />
+              </div>
+            </aside>
+
+            <main class="min-w-0">
+              {featureCards.map(({ Demo, ...featureCard }, index) => (
+                <FeatureCard
+                  index={index + 1}
+                  total={featureCards.length}
+                  {...featureCard}
+                >
+                  <Loading fallback={<CardFallback />}>
+                    <Demo />
+                  </Loading>
+                </FeatureCard>
+              ))}
+            </main>
+          </div>
+
+          <footer class="px-6 py-8 font-mono text-xs text-neutral sm:px-10">
+            {content.footer}
+          </footer>
+        </div>
+      </div>
+    </MarkdownProvider>
+  );
+};
