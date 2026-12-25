@@ -10,7 +10,7 @@ export default defineConfig({
   build: { manifest: true },
   plugins: [localServices, solid({ ssr: true }), intlayer(), tailwindcss()],
   preview: {
-    // `vite preview` refuses the hosts it does not know
-    allowedHosts: ['.intlayer.org', '.vercel.app'],
+    // `vite preview` refuses unknown host names: any domain may serve the app
+    allowedHosts: true,
   },
 });
